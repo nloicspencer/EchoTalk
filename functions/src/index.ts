@@ -860,8 +860,13 @@ export const envoyerEmailVerification = onCall(
     // inaccessible depuis l'appli (règle par défaut : tout refuser).
     const suivi = db.collection("envois_verification").doc(uid);
     const dernier = (await suivi.get()).data()?.dernierEnvoi;
+    // (30/11/2026) Une demande trop rapprochée n'est plus une « erreur » :
+    // on répond simplement combien de secondes attendre. Avant, chaque
+    // appui trop rapide sur « Renvoyer l'e-mail » comptait comme un échec
+    // de la fonction et déclenchait de fausses alertes Cloud Monitoring.
     if (dernier && Date.now() - dernier.toMillis() < ATTENTE_ENTRE_ENVOIS_MS) {
-      throw new HttpsError("resource-exhausted", "Trop de demandes.");
+      const attente = Math.ceil((ATTENTE_ENTRE_ENVOIS_MS - (Date.now() - dernier.toMillis())) / 1000);
+      return { attente };
     }
     await suivi.set({ dernierEnvoi: Timestamp.now() });
 

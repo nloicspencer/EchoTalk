@@ -34,9 +34,16 @@ const PARAMETRES_LIEN_VERIFICATION = { url: 'https://echotalk.fr/' };
 async function envoyerVerification(u: User) {
   try {
     const appel = httpsCallable(getFunctions(getApp(), 'europe-west9'), 'envoyerEmailVerification');
-    await appel();
+    const reponse = await appel();
+    // Envoi trop rapproché du précédent (30/11/2026) : le serveur indique
+    // combien de secondes attendre ; on le remonte à l'écran.
+    const attente = (reponse.data as { attente?: number } | null)?.attente;
+    if (attente) {
+      throw Object.assign(new Error('Patientez avant de renvoyer.'), { code: 'echotalk/attente', attente });
+    }
   } catch (err: unknown) {
     const code = (err as { code?: string })?.code ?? '';
+    if (code === 'echotalk/attente') throw err;
     if (code.includes('resource-exhausted')) {
       throw Object.assign(new Error('Trop de demandes.'), { code: 'auth/too-many-requests' });
     }

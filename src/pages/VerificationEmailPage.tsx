@@ -16,24 +16,55 @@ const DELAI_MS = 3 * 24 * 60 * 60 * 1000;
 const ATTENTE_RENVOI_S = 60;
 
 export default function VerificationEmailPage() {
-  const { user, verifierEmail, renvoyerEmailVerification, deconnexion } = useAuth();
+  const { user, verifierEmail, validerEmail, renvoyerEmailVerification, deconnexion } = useAuth();
   const [message, setMessage] = useState('');
   const [verification, setVerification] = useState(false);
-  const [attenteRenvoi, setAttenteRenvoi] = useState(0);
+  // (30/11/2026) Juste après l'inscription, l'e-mail vient de partir :
+  // « Renvoyer » reste en attente le temps restant sur la première minute,
+  // au lieu de proposer tout de suite un nouvel envoi.
+  const [attenteRenvoi, setAttenteRenvoi] = useState(() => {
+    const cree = user?.metadata.creationTime ? Date.parse(user.metadata.creationTime) : NaN;
+    if (Number.isNaN(cree)) return 0;
+    const ecoule = Math.floor((Date.now() - cree) / 1000);
+    return ecoule >= 0 && ecoule < ATTENTE_RENVOI_S ? ATTENTE_RENVOI_S - ecoule : 0;
+  });
+  // Adresse confirmée (07/11/2026) : on l'annonce clairement pendant un
+  // court instant, puis l'appli s'ouvre sur l'accueil (pseudo, règles).
+  const [confirme, setConfirme] = useState(false);
 
-  // Vérification automatique quand on revient sur l'onglet ou dans l'appli
-  // (après avoir cliqué sur le lien dans sa boîte mail).
+  // Vérification automatique : à l'affichage, au retour sur l'onglet ou
+  // dans l'appli, et toutes les 4 secondes tant que l'écran est visible.
+  // Ainsi, après un clic sur le lien (dans un autre onglet, ou dans Safari
+  // sur iPhone), cet écran passe tout seul à « Adresse confirmée ».
   useEffect(() => {
-    const auRetour = () => {
-      if (document.visibilityState === 'visible') verifierEmail().catch(() => {});
+    if (confirme) return;
+    let annule = false;
+    let enCours = false;
+    const controler = async () => {
+      if (annule || enCours || document.visibilityState !== 'visible') return;
+      enCours = true;
+      try {
+        if (await verifierEmail(false)) {
+          if (annule) return;
+          setConfirme(true);
+          setTimeout(() => validerEmail(), 1800);
+        }
+      } catch { /* réseau : on réessaiera */ } finally {
+        enCours = false;
+      }
     };
-    document.addEventListener('visibilitychange', auRetour);
-    window.addEventListener('focus', auRetour);
+    controler();
+    const minuteur = setInterval(controler, 4000);
+    document.addEventListener('visibilitychange', controler);
+    window.addEventListener('focus', controler);
     return () => {
-      document.removeEventListener('visibilitychange', auRetour);
-      window.removeEventListener('focus', auRetour);
+      annule = true;
+      clearInterval(minuteur);
+      document.removeEventListener('visibilitychange', controler);
+      window.removeEventListener('focus', controler);
     };
-  }, [verifierEmail]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [confirme]);
 
   useEffect(() => {
     if (attenteRenvoi <= 0) return;
@@ -52,8 +83,13 @@ export default function VerificationEmailPage() {
     setVerification(true);
     setMessage('');
     try {
-      const ok = await verifierEmail();
-      if (!ok) setMessage("Votre adresse n'est pas encore confirmée. Cliquez sur le lien reçu par e-mail, puis réessayez.");
+      const ok = await verifierEmail(false);
+      if (ok) {
+        setConfirme(true);
+        setTimeout(() => validerEmail(), 1800);
+      } else {
+        setMessage("Votre adresse n'est pas encore confirmée. Cliquez sur le lien reçu par e-mail, puis réessayez.");
+      }
     } catch {
       setMessage('Une erreur est survenue. Réessayez dans un instant.');
     } finally {
@@ -70,11 +106,31 @@ export default function VerificationEmailPage() {
       setAttenteRenvoi(ATTENTE_RENVOI_S);
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code ?? '';
+      const attente = (err as { attente?: number })?.attente;
+      if (code === 'echotalk/attente' && attente) {
+        setMessage(`Un e-mail vient déjà de partir. Vous pourrez en demander un nouveau dans ${attente} s.`);
+        setAttenteRenvoi(attente);
+        return;
+      }
       setMessage(code.includes('too-many-requests')
         ? 'Trop de demandes. Réessayez dans quelques minutes.'
         : 'Une erreur est survenue. Réessayez dans un instant.');
     }
   };
+
+  if (confirme) {
+    return (
+      <div className="auth-page">
+        <div className="auth-card verif-card verif-ok">
+          <div className="auth-logo">
+            <span className="verif-icone verif-icone-ok" aria-hidden="true"><i className="ti ti-circle-check" /></span>
+            <h1>Adresse confirmée</h1>
+          </div>
+          <p className="verif-texte verif-centre">Merci ! Bienvenue sur EchoTalk, un instant…</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-page">
