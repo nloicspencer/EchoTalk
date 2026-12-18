@@ -43,6 +43,7 @@ const ICONES: Record<NotificationType, ReactNode> = {
   echolegueSelectionnee: '📜',
   echoSolidaire: '🫶',
   mention: '📣',
+  annonce: '✨',
 };
 
 function libelle(n: Notification): string {
@@ -60,6 +61,7 @@ function libelle(n: Notification): string {
     case 'echolegueSelectionnee': return 'Votre Écholègue figure dans le Journal des Lègues.';
     case 'echoSolidaire': return 'Votre écho a été choisi comme Écho Solidaire du mois.';
     case 'mention': return `${pseudo} vous a mentionné·e.`;
+    case 'annonce': return n.contenuApercu ? `Nouveauté : ${n.contenuApercu}` : 'Une nouveauté vous attend sur EchoTalk.';
     default: return 'Nouvelle notification.';
   }
 }
@@ -80,6 +82,8 @@ function libelle(n: Notification): string {
 // - Écho Solidaire du mois (17/10/2026) -> le Fil, sur l'écho choisi.
 // - Tag @pseudonyme (19/10/2026) -> le Fil, sur l'écho où l'on est tagué·e
 //   (ou l'écho qui contient l'EchoRep).
+// - Annonce d'une nouveauté (18/12/2026) -> l'EchoProfil, où l'annonce est
+//   détaillée dans le bandeau.
 // - Modération -> pas de lien : l'écho concerné peut avoir été masqué ou
 //   supprimé, un lien y mènerait souvent vers une page vide.
 type CibleLien = { type: 'interne'; to: string } | null;
@@ -97,6 +101,7 @@ function cibleLien(n: Notification): CibleLien {
       return n.echoId ? { type: 'interne', to: `/?echo=${n.echoId}` } : null;
     case 'echoRep':
     case 'echoBouteille':
+    case 'annonce':
       return { type: 'interne', to: '/profil' };
     case 'echolegueSelectionnee':
       return { type: 'interne', to: '/' };
@@ -144,7 +149,7 @@ export default function NotificationsPage() {
                 <span className="notification-icone" aria-hidden="true">{ICONES[n.type]}</span>
                 <span className="notification-corps">
                   <span className="notification-texte">{libelle(n)}</span>
-                  {n.type !== 'moderation' && n.contenuApercu && (
+                  {n.type !== 'moderation' && n.type !== 'annonce' && n.contenuApercu && (
                     <span className="notification-apercu">« {n.contenuApercu} »</span>
                   )}
                   <span className="notification-date">

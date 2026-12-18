@@ -33,7 +33,7 @@ const Oeil = () => (
 const ANNONCE: Annonce | null = {
   id: '2026-12-pseudo-masque',
   titre: "Ton pseudo, à l'abri des regards",
-  texte: <>Tu fais lire EchoTalk à quelqu'un ? Touche l'œil <Oeil /> à côté de ton pseudo, en haut : il disparaît sur toutes les pages.</>,
+  texte: <>Tu fais lire EchoTalk à un proche ? Touche l'œil <Oeil /> à côté de ton pseudo, en haut : il disparaît sur toutes les pages.</>,
   // Jusqu'au 14 janvier 2027 inclus — l'invitation Cerclo arrive le 15.
   fin: new Date('2027-01-15T00:00:00+01:00'),
 };

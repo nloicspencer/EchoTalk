@@ -985,6 +985,8 @@ const LIBELLES_RESUME: Record<string, [string, string]> = {
   echolegueSelectionnee: ["Écholègue sélectionné pour le Journal des Lègues", "Écholègues sélectionnés pour le Journal des Lègues"],
   echoSolidaire: ["Écho choisi comme Écho Solidaire du mois", "Échos choisis comme Écho Solidaire du mois"],
   moderation: ["message de l'équipe de modération", "messages de l'équipe de modération"],
+  // Nouveauté d'EchoTalk annoncée à tous (18/12/2026).
+  annonce: ["nouveauté à découvrir", "nouveautés à découvrir"],
 };
 
 function familleResume(type: string): string {
@@ -1139,6 +1141,10 @@ const TEXTES_PUSH: Record<string, string> = {
   echolegueSelectionnee: "Votre Écholègue figure dans le Journal des Lègues.",
   echoSolidaire: "Votre Écho a été choisi comme Écho Solidaire du mois.",
   moderation: "Un message de l'équipe de modération vous attend.",
+  // Nouveauté d'EchoTalk (18/12/2026) — texte remplacé par le titre de
+  // l'annonce s'il est présent (voir plus bas). Elle entre aussi dans le
+  // résumé par e-mail (LIBELLES_RESUME).
+  annonce: "Une nouveauté vous attend sur EchoTalk.",
 };
 
 const ERREURS_JETON_MORT = [
@@ -1155,17 +1161,24 @@ export const envoyerPushNotification = onDocumentCreated(
   async (event) => {
     const n = event.data?.data();
     if (!n || typeof n.destinataireId !== "string") return;
-    const corps = TEXTES_PUSH[n.type];
+    let corps = TEXTES_PUSH[n.type];
     if (!corps) return;
+    // Annonce : le titre de la nouveauté (texte général, rien de personnel,
+    // donc affichable sur l'écran verrouillé).
+    if (n.type === "annonce" && typeof n.contenuApercu === "string" && n.contenuApercu) {
+      corps = `Nouveauté : ${n.contenuApercu}`;
+    }
 
     const appareils = await db.collection("users").doc(n.destinataireId).collection("push").get();
     if (appareils.empty) return;
     const jetons: string[] = appareils.docs.map((d: QueryDocumentSnapshot) => d.id);
+    // Une annonce ouvre directement l'EchoProfil, où elle est détaillée.
+    const lien = n.type === "annonce" ? "/profil" : "/notifications";
 
     try {
       const reponse = await getMessaging().sendEachForMulticast({
         tokens: jetons,
-        data: { titre: "EchoTalk", corps, lien: "/notifications", type: String(n.type) },
+        data: { titre: "EchoTalk", corps, lien, type: String(n.type) },
         webpush: { headers: { Urgency: "high", TTL: "86400" } },
       });
       const morts: string[] = [];

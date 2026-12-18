@@ -139,7 +139,12 @@ export type NotificationType =
   | 'echoSolidaire'
   // 'mention' (19/10/2026) : quelqu'un vous a tagué·e dans un Écho ou une
   // EchoRep (voir notifierMentions dans useMentions.ts).
-  | 'mention';
+  | 'mention'
+  // 'annonce' (18/12/2026) : nouveauté d'EchoTalk envoyée à tous les
+  // membres par le script admin functions/src/annoncer-nouveaute.ts.
+  // contenuApercu = titre de l'annonce ; renvoie vers l'EchoProfil, où
+  // l'annonce est détaillée dans le bandeau.
+  | 'annonce';
 
 export interface Notification {
   id: string;
