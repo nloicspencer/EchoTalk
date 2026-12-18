@@ -40,11 +40,15 @@
   color: #4A2E7A;
 }
 
+.annonce-titre-seul { margin-top: 0; }
+
 .annonce-oeil {
   display: inline-block;
   vertical-align: -2px;
 }
 
+/* Croix — ferme l'annonce complète ; le cadre garde ensuite le texte de
+   la nouveauté jusqu'à la fin des 10 jours. */
 .annonce-fermer {
   position: absolute;
   top: -6px;

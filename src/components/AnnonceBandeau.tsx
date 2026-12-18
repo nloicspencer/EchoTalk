@@ -3,22 +3,26 @@ import { BandeauTexte } from './BandeauHaut';
 import './AnnonceBandeau.css';
 
 // Cadre des annonces (18/12/2026) — zone basse du bandeau de l'EchoProfil.
-// Affiche l'annonce en cours (étiquette « Nouveau », titre, explication,
-// croix pour la fermer). Une fois fermée — ou passée sa date de fin —
-// le cadre revient à « Cadre dédié aux prochaines annonces ».
-// La fermeture est mémorisée sur l'appareil (localStorage), par annonce :
-// une nouvelle annonce (nouvel id) réapparaît donc même si la précédente
-// avait été fermée.
 //
-// Pour publier une nouvelle annonce : remplacer ANNONCE ci-dessous
-// (nouvel id, nouveaux textes, nouvelle date de fin), ou mettre
-// ANNONCE = null pour n'en afficher aucune.
+// Pendant DUREE_JOURS jours à partir de sa date de début :
+//   - d'abord l'annonce complète (étiquette « Nouveau », titre,
+//     explication) avec une croix pour la fermer ;
+//   - une fois fermée (croix, mémorisée sur l'appareil), le cadre garde le
+//     texte de la nouveauté (titre + explication, sans étiquette ni croix)
+//     jusqu'à la fin des 10 jours.
+// Passé les 10 jours : « Cadre dédié aux prochaines annonces ».
+//
+// Pour publier une nouvelle annonce : remplacer ANNONCE ci-dessous (nouvel
+// id, nouveaux textes, nouvelle date de début), ou mettre ANNONCE = null
+// pour n'en afficher aucune.
+
+const DUREE_JOURS = 10;
 
 interface Annonce {
   id: string;
   titre: string;
   texte: ReactNode;
-  fin: Date; // l'annonce disparaît d'elle-même après cette date
+  debut: string; // AAAA-MM-JJ — premier jour d'affichage
 }
 
 // Petit œil identique à celui du bandeau, pour l'insérer dans le texte.
@@ -34,9 +38,17 @@ const ANNONCE: Annonce | null = {
   id: '2026-12-pseudo-masque',
   titre: "Ton pseudo, à l'abri des regards",
   texte: <>Tu fais lire EchoTalk à un proche ? Touche l'œil <Oeil /> à côté de ton pseudo, en haut : il disparaît sur toutes les pages.</>,
-  // Jusqu'au 14 janvier 2027 inclus — l'invitation Cerclo arrive le 15.
-  fin: new Date('2027-01-15T00:00:00+01:00'),
+  // Du 18 au 27 décembre 2026 inclus (10 jours).
+  debut: '2026-12-18',
 };
+
+function annonceEnCours(annonce: Annonce): boolean {
+  const debut = new Date(`${annonce.debut}T00:00:00`);
+  const fin = new Date(debut);
+  fin.setDate(fin.getDate() + DUREE_JOURS);
+  const maintenant = new Date();
+  return maintenant >= debut && maintenant < fin;
+}
 
 const cleFermee = (id: string) => `echotalk.annonceFermee.${id}`;
 
@@ -47,8 +59,18 @@ function estFermee(id: string): boolean {
 export default function AnnonceBandeau() {
   const [fermee, setFermee] = useState(() => (ANNONCE ? estFermee(ANNONCE.id) : true));
 
-  if (!ANNONCE || fermee || Date.now() >= ANNONCE.fin.getTime()) {
+  if (!ANNONCE || !annonceEnCours(ANNONCE)) {
     return <BandeauTexte texte="Cadre dédié aux prochaines annonces" />;
+  }
+
+  // Annonce fermée : le cadre garde le texte de la nouveauté.
+  if (fermee) {
+    return (
+      <div className="annonce">
+        <div className="annonce-titre annonce-titre-seul">{ANNONCE.titre}</div>
+        <div className="annonce-texte">{ANNONCE.texte}</div>
+      </div>
+    );
   }
 
   const fermer = () => {

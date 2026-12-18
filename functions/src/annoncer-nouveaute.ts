@@ -10,24 +10,31 @@
 // Trois façons de le lancer (depuis le dossier functions) :
 //   npx ts-node src/annoncer-nouveaute.ts            → simulation : compte
 //                                                      les membres, n'envoie rien
-//   npx ts-node src/annoncer-nouveaute.ts --test     → envoie UNIQUEMENT au
-//                                                      compte admin, pour vérifier
+//   npx ts-node src/annoncer-nouveaute.ts --test     → envoie UNIQUEMENT au(x)
+//                                                      compte(s) admin, pour vérifier
 //   npx ts-node src/annoncer-nouveaute.ts --envoyer  → envoie à tous les membres
 //
+// Le compte admin est reconnu comme dans l'appli : la fiche users/{uid}
+// porte role == "admin". Aucune adresse n'est écrite ici : si le compte
+// admin change, le script suit tout seul.
+//
 // Sans risque de doublon : chaque notification a un identifiant fixe
-// (annonce_<id>_<uid>). Relancer le script — ou le lancer pour tous après
-// le --test — saute ceux qui l'ont déjà reçue.
+// (annonce_<id>_<uid>). Relancer --envoyer — ou le lancer après le --test —
+// saute ceux qui l'ont déjà reçue.
+// Le --test, lui, peut être relancé autant de fois que voulu : il efface
+// d'abord la notification du compte admin puis la recrée (non lue, avec un
+// nouveau push), pour pouvoir refaire l'essai complet.
 //
 // Pour une prochaine annonce : changer ANNONCE_ID et ANNONCE_TITRE
 // (garder le même titre que dans src/components/AnnonceBandeau.tsx).
 // ============================================================
 import { initializeApp, applicationDefault } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 
 const ANNONCE_ID = "2026-12-pseudo-masque";
 const ANNONCE_TITRE = "Ton pseudo, à l'abri des regards";
 
-const UID_ADMIN = "qec3jjW1YQUFNcLtL4dyTAgMUGq2";
 
 initializeApp({ credential: applicationDefault(), projectId: "echotalk-36db1" });
 const db = getFirestore();
@@ -62,18 +69,34 @@ async function main() {
 
   let uids: string[];
   if (modeTest) {
-    uids = [UID_ADMIN];
+    const admins = await db.collection("users").where("role", "==", "admin").get();
+    uids = admins.docs.map((d) => d.id);
+    if (uids.length === 0) {
+      console.log("Aucun compte admin trouvé (role == \"admin\") : rien n'a été envoyé.");
+      return;
+    }
+    for (const uid of uids) {
+      // Adresse affichée pour vérifier qu'il s'agit bien du bon compte.
+      const email = await getAuth().getUser(uid).then((c) => c.email ?? "sans adresse").catch(() => "compte de connexion introuvable");
+      console.log(`Test : compte admin ${email} (${uid})`);
+    }
   } else {
     const snap = await db.collection("users").select().get();
     uids = snap.docs.map((d) => d.id);
   }
 
   console.log(`Annonce « ${ANNONCE_TITRE} » (${ANNONCE_ID})`);
-  console.log(`${uids.length} destinataire(s) ${modeTest ? "(compte admin uniquement)" : "(tous les membres)"}`);
+  console.log(`${uids.length} destinataire(s) ${modeTest ? "(compte(s) admin uniquement)" : "(tous les membres)"}`);
 
   if (!modeTest && !modeEnvoi) {
     console.log("Simulation : rien n'a été envoyé. Relancer avec --test (admin seul) ou --envoyer (tous).");
     return;
+  }
+
+  if (modeTest) {
+    await Promise.all(uids.map((uid) =>
+      db.collection("notifications").doc(`annonce_${ANNONCE_ID}_${uid}`).delete()
+    ));
   }
 
   let creees = 0;
