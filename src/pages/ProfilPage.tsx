@@ -2,6 +2,7 @@ import { deleteDoc, doc, collection, collectionGroup, getDocs, onSnapshot, query
 import { deleteUser, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import BandeauHaut from '../components/BandeauHaut';
 import BoutonPartage from '../components/BoutonPartage';
 import BoutonInstaller from '../components/BoutonInstaller';
 import EchoBouteille from '../components/EchoBouteille';
@@ -362,6 +363,10 @@ export default function ProfilPage() {
 
   return (
     <div className="profil-page">
+      {/* Bandeau du haut commun (18/12/2026) — zone basse laissée vide pour
+          l'instant : emplacement réservé (future annonce Cerclo). */}
+      <BandeauHaut />
+
       <div className="profil-header">
         <div className="profil-avatar">
           <svg width="56" height="70" viewBox="0 0 64 84" aria-hidden="true">

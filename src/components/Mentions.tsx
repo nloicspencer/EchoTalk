@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   echapperRegex, FIN_DE_TAG, MAX_MENTIONS, mentionsPresentes,
   rechercherPseudos, SuggestionPseudo, tagDe,
@@ -10,9 +10,14 @@ import './Mentions.css';
 // - ZoneSaisieMentions : remplace un <textarea> classique. Taper « @ »
 //   puis le début d'un pseudo affiche des suggestions ; un clic insère le
 //   tag (« @PélicanToulouse ») et enregistre la personne choisie.
-// - TexteAvecMentions : affiche un texte en mettant en couleur les tags
-//   réellement choisis (sans lien : il n'existe pas de page profil
-//   publique).
+// - TexteAvecMentions : affiche un texte en faisant ressortir les tags
+//   réellement choisis. Depuis le 18/12/2026, le pseudo s'affiche SANS le
+//   « @ », souligné en pointillés (comme sur TikTok) — sans lien : il
+//   n'existe pas de page profil publique.
+//
+// Zones de saisie agrandies (18/12/2026) : hauteur de départ plus grande
+// (« grande » pour publier un Écho, « moyenne » pour un EchoRep), puis la
+// zone s'allonge toute seule pendant la frappe, jusqu'à ~55 % de l'écran.
 
 interface ZoneProps {
   value: string;
@@ -24,12 +29,23 @@ interface ZoneProps {
   placeholder?: string;
   rows?: number;
   autoFocus?: boolean;
+  taille?: 'grande' | 'moyenne';
 }
 
 export function ZoneSaisieMentions({
   value, onChange, mentions, onMentionsChange, exclureUid, placeholder, rows, autoFocus,
+  taille = 'moyenne',
 }: ZoneProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
+
+  // La zone s'allonge avec le texte (la hauteur minimale et maximale sont
+  // fixées dans Mentions.css ; au-delà du maximum, elle défile).
+  useLayoutEffect(() => {
+    const zone = ref.current;
+    if (!zone) return;
+    zone.style.height = 'auto';
+    zone.style.height = `${zone.scrollHeight + 2}px`;
+  }, [value]);
   // Texte tapé après le « @ » en cours, ou null s'il n'y a pas de tag en
   // cours de saisie juste avant le curseur.
   const [recherche, setRecherche] = useState<string | null>(null);
@@ -93,6 +109,7 @@ export function ZoneSaisieMentions({
     <div className="mentions-zone">
       <textarea
         ref={ref}
+        className={`mentions-textarea mentions-textarea-${taille}`}
         value={value}
         placeholder={placeholder}
         rows={rows}
@@ -144,8 +161,13 @@ export function ZoneSaisieMentions({
 
 export function TexteAvecMentions({ texte, mentions }: { texte: string; mentions?: Mention[] }) {
   if (!texte || !mentions || mentions.length === 0) return <>{texte}</>;
-  const tags = [...new Set(mentions.filter((m) => m && m.pseudo).map((m) => tagDe(m.pseudo)))]
-    .sort((a, b) => b.length - a.length);
+  // Tag tel qu'écrit dans le texte (« @CigogneReims ») → pseudo affiché
+  // (« Cigogne Reims »).
+  const pseudoDuTag = new Map<string, string>();
+  mentions.filter((m) => m && m.pseudo).forEach((m) => {
+    if (!pseudoDuTag.has(tagDe(m.pseudo))) pseudoDuTag.set(tagDe(m.pseudo), m.pseudo);
+  });
+  const tags = [...pseudoDuTag.keys()].sort((a, b) => b.length - a.length);
   if (tags.length === 0) return <>{texte}</>;
 
   const motif = new RegExp(`(${tags.map(echapperRegex).join('|')})${FIN_DE_TAG}`, 'gu');
@@ -154,7 +176,8 @@ export function TexteAvecMentions({ texte, mentions }: { texte: string; mentions
   let trouve: RegExpExecArray | null;
   while ((trouve = motif.exec(texte)) !== null) {
     if (trouve.index > dernier) morceaux.push(texte.slice(dernier, trouve.index));
-    morceaux.push(<span key={trouve.index} className="mention-tag">{trouve[0]}</span>);
+    const pseudo = pseudoDuTag.get(trouve[0]) ?? trouve[0].replace(/^@/, '');
+    morceaux.push(<span key={trouve.index} className="mention-tag">{pseudo}</span>);
     dernier = trouve.index + trouve[0].length;
   }
   if (dernier < texte.length) morceaux.push(texte.slice(dernier));

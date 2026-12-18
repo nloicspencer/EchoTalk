@@ -1,0 +1,138 @@
+/* Bandeau du haut commun à toutes les pages (18/12/2026) — reprend
+   exactement l'encart du Fil (logo + pseudo, puis zone basse en dégradé).
+   Collé en haut de l'écran au défilement ; le contenu passe masqué
+   derrière. */
+
+.bandeau-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding-bottom: 12px;
+}
+
+/* Le Fil n'a pas de marge latérale propre, les autres pages ont déjà
+   1rem de chaque côté : on annule cette marge pour que l'encart tombe
+   exactement au même endroit sur toutes les pages. */
+.decouverte-page > .bandeau-sticky,
+.profil-page > .bandeau-sticky,
+.identite-page > .bandeau-sticky,
+.notifications-page > .bandeau-sticky {
+  margin-left: -1rem;
+  margin-right: -1rem;
+  margin-bottom: 0.75rem;
+}
+
+.bandeau-encart {
+  margin: 0 16px;
+  border-radius: var(--et-radius-lg);
+  border: 1px solid var(--et-border-hover);
+  background: var(--et-surface);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  box-shadow: var(--et-shadow-sm);
+}
+
+.bandeau-divider {
+  height: 0.5px;
+  background: var(--et-border);
+}
+
+/* En-tête 50/50 : logo à gauche, pseudo centré dans la moitié droite. */
+.bandeau-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+}
+
+.bandeau-logo-group {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bandeau-logo-group svg { flex-shrink: 0; width: 26px; height: auto; }
+
+.bandeau-logo {
+  font-family: 'Lora', Georgia, serif;
+  font-size: clamp(1rem, 5vw, 1.3rem);
+  font-weight: 400;
+  color: var(--et-text-1);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.bandeau-logo span {
+  font-style: italic;
+  color: var(--et-accent);
+}
+
+.bandeau-pseudo-group {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-left: 10px;
+  border-left: 0.5px solid var(--et-border);
+}
+
+.bandeau-pseudo {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--et-accent);
+}
+
+.bandeau-tagline {
+  font-family: var(--et-font-echo);
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--et-text-3);
+}
+
+/* Zone basse — même dégradé et même hauteur sur toutes les pages, qu'elle
+   contienne les jarres, un texte ou rien du tout. */
+.bandeau-zone {
+  min-height: 74px;
+  box-sizing: border-box;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #C4B4E0, #B0A0D0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+/* Textes de page dans la zone basse */
+.bandeau-texte { text-align: center; }
+
+.bandeau-texte-titre {
+  font-family: var(--et-font-echo);
+  font-style: italic;
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: #1A0F2E;
+  line-height: 1.2;
+}
+
+.bandeau-texte-sous {
+  font-family: var(--et-font-echo);
+  font-style: italic;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #4A2E7A;
+  margin-top: 4px;
+}
+
+.bandeau-texte-titre + .bandeau-texte-sous { color: #6B5090; }
+
+/* Sans titre (page Identité), la phrase prend la place principale. */
+.bandeau-texte-sous:first-child {
+  margin-top: 0;
+  font-size: 0.9375rem;
+  color: #2E1D4D;
+}

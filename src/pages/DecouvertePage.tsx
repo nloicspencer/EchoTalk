@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useEchosDecouverte } from '../hooks/useDecouverte';
 import EchoCard from '../components/EchoCard';
+import BandeauHaut, { BandeauTexte } from '../components/BandeauHaut';
 import { FEATURES } from '../config/appVersion';
 import './DecouvertePage.css';
 
@@ -47,17 +48,11 @@ export default function DecouvertePage() {
   return (
     <div className="decouverte-page">
 
-      <div className="decouverte-header">
-        <span className="decouverte-badge" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <circle cx="10.5" cy="10.5" r="6.5" stroke="#7B5EA7" strokeWidth="2"/>
-            <line x1="15.3" y1="15.3" x2="20" y2="20" stroke="#7B5EA7" strokeWidth="2" strokeLinecap="round"/>
-          </svg>
-        </span>
-        <span className="decouverte-kicker">Communauté</span>
-        <h1>Découverte</h1>
-        <p>Explore les échos de la communauté</p>
-      </div>
+      {/* Bandeau du haut commun (18/12/2026) — le titre de la page prend
+          la place du compteur de jarres. */}
+      <BandeauHaut>
+        <BandeauTexte titre="Découverte" texte="Explore les échos de la communauté" />
+      </BandeauHaut>
 
       <div className="recherche-bar">
         <span className="recherche-icon">🔍</span>

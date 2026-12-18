@@ -301,7 +301,7 @@ export default function EchoCard({ echo, delayIndex = 0 }: Props) {
           <ZoneSaisieMentions
             value={editContenu} onChange={setEditContenu}
             mentions={editMentions} onMentionsChange={setEditMentions}
-            exclureUid={profile?.uid} rows={4} autoFocus
+            exclureUid={profile?.uid} rows={4} taille="grande" autoFocus
           />
           <div className="edit-actions">
             <button onClick={() => setEditEcho(false)}>Annuler</button>

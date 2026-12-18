@@ -4,109 +4,16 @@
    laissait voir le Fil défiler au-dessus de l'encart une fois collé en haut. */
 .fil-page { padding-top: 20px; }
 
-/* Conteneur fixe au scroll (30/09/2026, révisé le même jour après retour
-   visuel) — logo EchoTalk et puits communauté fusionnés en UN SEUL encart
-   (Option A validée) plutôt que deux cartes séparées avec un espace entre
-   elles. Plus de fond à faire coïncider avec le dégradé de la page : c'est
-   la bordure violette de l'encart qui marque la limite, et le Fil défile
-   masqué derrière quand il passe sous ce bloc sticky. Collé à top:0 sans
-   padding-top propre, pour qu'aucun espace transparent ne subsiste
-   au-dessus de l'encart une fois qu'il est fixé. */
-.fil-sticky-top {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  padding-bottom: 12px;
-}
+/* Le bandeau du haut (logo, pseudo, zone basse en dégradé, position
+   collée au défilement) est désormais le composant commun BandeauHaut —
+   voir components/BandeauHaut.css. Ne restent ici que les styles du
+   compteur de jarres, propre au Fil. */
 
-/* Encart unique — remplace les anciens fonds/bordures indépendants de
-   .fil-header et .fil-community-counter, désormais de simples zones de
-   contenu à l'intérieur de ce même encart. */
-.fil-bandeau-encart {
-  margin: 0 16px;
-  border-radius: var(--et-radius-lg);
-  border: 1px solid var(--et-border-hover);
-  background: var(--et-surface);
-  backdrop-filter: blur(8px);
-  overflow: hidden;
-  box-shadow: var(--et-shadow-sm);
-}
-
-/* Séparateur fin entre les deux zones à l'intérieur de l'encart. */
-.fil-bandeau-divider {
-  height: 0.5px;
-  background: var(--et-border);
-}
-
-/* En-tête — bandeau 50/50 : logo EchoTalk à gauche (aligné à gauche,
-   pas centré), pseudo de l'utilisateur à droite, centré dans son espace. */
-.fil-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  box-sizing: border-box;
-}
-
-.fil-header-logo-group {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.fil-header-logo-group svg { flex-shrink: 0; width: 26px; height: auto; }
-
-.fil-header-logo {
-  font-family: 'Lora', Georgia, serif;
-  font-size: clamp(1rem, 5vw, 1.3rem);
-  font-weight: 400;
-  color: var(--et-text-1);
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-.fil-header-logo span {
-  font-style: italic;
-  color: var(--et-accent);
-}
-
-.fil-header-pseudo-group {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding-left: 10px;
-  border-left: 0.5px solid var(--et-border);
-}
-
-.fil-header-pseudo {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--et-accent);
-}
-
-.fil-header-tagline {
-  font-family: var(--et-font-echo);
-  font-style: italic;
-  font-size: 0.75rem;
-  color: var(--et-text-3);
-}
-
-/* Puits communauté — garde son propre dégradé violet à l'intérieur de
-   l'encart, plus de marge/coins arrondis propres puisqu'il ne forme plus
-   une carte indépendante (c'est le conteneur .fil-bandeau-encart qui a
-   maintenant les coins arrondis et la marge extérieure). */
+/* Puits communauté — jarre + texte centrés ensemble ; le dégradé violet
+   et le rembourrage viennent de la zone basse du bandeau (.bandeau-zone). */
 .fil-community-counter {
-  padding: 14px 18px;
-  background: linear-gradient(135deg, #C4B4E0, #B0A0D0);
   display: flex;
   align-items: center;
-  /* Jarre + texte centrés ensemble au milieu du bandeau (14/10/2026) —
-     avant, le groupe était calé à gauche. */
   justify-content: center;
   gap: 14px;
 }

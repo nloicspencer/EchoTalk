@@ -120,6 +120,7 @@ export default function PublierEcho({ profile, onEchoPublie }: Props) {
             onMentionsChange={setMentions}
             exclureUid={profile.uid}
             rows={4}
+            taille="grande"
             autoFocus
           />
 

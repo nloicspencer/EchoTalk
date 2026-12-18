@@ -9,6 +9,24 @@
 
 .mentions-zone textarea { box-sizing: border-box; }
 
+/* Zones de saisie agrandies (18/12/2026). Le double sélecteur passe
+   devant les règles propres à chaque formulaire (PublierEcho.css,
+   EchoCard.css). La hauteur suit le texte (calculée dans Mentions.tsx)
+   entre ce minimum et ce maximum ; au-delà, la zone défile. */
+.mentions-zone textarea.mentions-textarea {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.mentions-zone textarea.mentions-textarea-grande { min-height: max(170px, 26vh); }
+.mentions-zone textarea.mentions-textarea-moyenne { min-height: max(120px, 17vh); }
+
+/* Sur téléphone : texte à 16 px minimum — en dessous, l'iPhone zoome
+   automatiquement sur la page dès qu'on touche la zone de saisie. */
+@media (max-width: 600px) {
+  .mentions-zone textarea.mentions-textarea { font-size: 1rem; }
+}
+
 /* Panneau de suggestions placé SOUS la zone de texte, dans le flux de la
    page (pas en surimpression) : sur mobile il ne passe jamais sous la
    carte suivante du Fil, ni hors de l'écran. */
@@ -55,11 +73,12 @@
   color: var(--et-text-3);
 }
 
-/* Pseudo tagué dans un texte publié : mis en couleur, sans lien. */
+/* Pseudo tagué dans un texte publié (18/12/2026) : affiché sans « @ »,
+   en couleur, souligné en pointillés — sans lien. */
 .mention-tag {
   color: var(--et-accent);
   font-weight: 500;
-  background: rgba(123, 94, 167, 0.08);
-  border-radius: 4px;
-  padding: 0 2px;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
 }

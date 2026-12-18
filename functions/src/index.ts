@@ -56,6 +56,53 @@ export const nettoyerAnnuaireSurSuppressionUser = onDocumentDeleted(
 );
 
 // ============================================================
+// FILET DE SÉCURITÉ DE L'ANNUAIRE (30/11/2026)
+// Chaque membre doit avoir une entrée annuaire/{uid} : sans elle, il ne
+// peut être ni tagué (@pseudonyme) ni tiré au sort pour un Écho-Bouteille.
+// L'appli la crée à l'inscription, mais si cette écriture échoue (coupure
+// réseau, appli fermée trop tôt), l'erreur passait inaperçue (cas réel :
+// un membre resté introuvable depuis son inscription).
+// Ici, le serveur vérifie chaque nouvelle fiche et crée l'entrée si elle
+// manque. On laisse d'abord 10 secondes à l'appli pour écrire la sienne,
+// afin de ne pas faire le travail en double dans le cas normal.
+// ============================================================
+function cleRechercheAnnuaire(texte: string): string {
+  return texte
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+export const garantirEntreeAnnuaire = onDocumentCreated(
+  {
+    document: "users/{userId}",
+    region: "europe-west9",
+  },
+  async (event) => {
+    const userId = event.params.userId;
+    const pseudo: string | undefined = event.data?.data()?.pseudo;
+    if (!pseudo) return;
+    await new Promise((r) => setTimeout(r, 10000));
+    try {
+      const ref = db.collection("annuaire").doc(userId);
+      const entree = await ref.get();
+      if (entree.exists && entree.data()?.pseudo && entree.data()?.cle) return;
+      await ref.set({
+        uid: userId,
+        banni: false,
+        alea: entree.exists && typeof entree.data()?.alea === "number" ? entree.data()?.alea : Math.random(),
+        pseudo,
+        cle: cleRechercheAnnuaire(pseudo),
+      }, { merge: true });
+      console.warn("[garantirEntreeAnnuaire] entrée d'annuaire créée par le serveur pour", userId);
+    } catch (err) {
+      console.error("[garantirEntreeAnnuaire] Erreur pour", userId, err);
+    }
+  }
+);
+
+// ============================================================
 // 1) CATÉGORISATION AUTOMATIQUE
 // Se déclenche à la création d'un Écho. Remplace le "general"
 // codé en dur par une catégorie choisie selon le contenu réel.
