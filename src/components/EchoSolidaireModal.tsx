@@ -16,7 +16,11 @@ export default function EchoSolidaireModal({ echo, onClose }: Props) {
   const handleJarreRose = async () => {
     if (!profile || !echo) return;
     try {
-      await donnerJarreRose(echo.id, profile.uid, stock.jarresRoses, echo.jarresRoses || 0);
+      // Notification à l'auteur (18/12/2026) — elle n'était jamais créée
+      // depuis cette fenêtre, faute de destinataire transmis (seul le
+      // bouton de la carte d'Écho le faisait).
+      await donnerJarreRose(echo.id, profile.uid, stock.jarresRoses, echo.jarresRoses || 0,
+        { auteurId: echo.auteurId, auteurPseudo: echo.auteurPseudo, contenuApercu: echo.contenu }, profile.pseudo);
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : 'Erreur');
     }
