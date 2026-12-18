@@ -114,7 +114,7 @@ export default function NotificationsPage() {
       {/* Bandeau du haut commun (18/12/2026) — le titre de la page prend
           la place du compteur de jarres. */}
       <BandeauHaut>
-        <BandeauTexte titre="Notifications" texte="Ce qui vous concerne, réuni au même endroit" />
+        <BandeauTexte titre="Notifications" texte="Ce qui résonne pour toi" />
       </BandeauHaut>
 
       {nonLues > 0 && (

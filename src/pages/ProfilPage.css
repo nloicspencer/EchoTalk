@@ -4,32 +4,15 @@
   padding: 1.5rem 1rem 5rem;
 }
 
-.profil-header {
+/* Rubrique « Membre depuis… » (18/12/2026) — une seule phrase, centrée,
+   au-dessus de « Mes jarres ». Remplace l'ancien en-tête de page. */
+.profil-section.profil-anciennete {
+  padding: 0.75rem 1.25rem;
   text-align: center;
-  padding: 2rem 1rem 1.5rem;
-  margin-bottom: 1rem;
-}
-
-.profil-avatar {
-  margin: 0 auto 1rem;
-  display: flex;
-  justify-content: center;
-}
-
-.profil-pseudo {
   font-family: var(--et-font-echo);
-  font-size: 1.75rem;
-  font-weight: 400;
   font-style: italic;
-  color: var(--et-accent);
-  margin: 0 0 0.5rem;
-}
-
-.profil-depuis {
-  font-family: var(--et-font-ui);
-  color: var(--et-text-3);
-  font-size: 0.875rem;
-  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--et-text-2);
 }
 
 .profil-section {
