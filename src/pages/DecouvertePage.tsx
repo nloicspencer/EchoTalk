@@ -51,7 +51,7 @@ export default function DecouvertePage() {
       {/* Bandeau du haut commun (18/12/2026) — le titre de la page prend
           la place du compteur de jarres. */}
       <BandeauHaut>
-        <BandeauTexte titre="Découverte" texte="Explore les échos de la communauté" />
+        <BandeauTexte texte="Explore les échos de la communauté" />
       </BandeauHaut>
 
       <div className="recherche-bar">

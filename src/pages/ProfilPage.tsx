@@ -366,7 +366,7 @@ export default function ProfilPage() {
       {/* Bandeau du haut commun (18/12/2026) — zone basse réservée aux
           annonces (future annonce Cerclo). */}
       <BandeauHaut>
-        <BandeauTexte texte="Espace dédié aux prochaines annonces" />
+        <BandeauTexte texte="Cadre dédié aux prochaines annonces" />
       </BandeauHaut>
 
       {/* Ancienneté (18/12/2026) — remplace l'ancien en-tête de page (grande
