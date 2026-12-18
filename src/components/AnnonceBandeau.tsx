@@ -7,9 +7,9 @@ import './AnnonceBandeau.css';
 // Pendant DUREE_JOURS jours à partir de sa date de début :
 //   - d'abord l'annonce complète (étiquette « Nouveau », titre,
 //     explication) avec une croix pour la fermer ;
-//   - une fois fermée (croix, mémorisée sur l'appareil), le cadre garde le
-//     texte de la nouveauté (titre + explication, sans étiquette ni croix)
-//     jusqu'à la fin des 10 jours.
+//   - une fois fermée (croix, mémorisée sur l'appareil), le cadre garde
+//     l'annonce (étiquette « Nouveau », titre, explication), seule la croix
+//     disparaît, jusqu'à la fin des 10 jours.
 // Passé les 10 jours : « Cadre dédié aux prochaines annonces ».
 //
 // Pour publier une nouvelle annonce : remplacer ANNONCE ci-dessous (nouvel
@@ -63,11 +63,12 @@ export default function AnnonceBandeau() {
     return <BandeauTexte texte="Cadre dédié aux prochaines annonces" />;
   }
 
-  // Annonce fermée : le cadre garde le texte de la nouveauté.
+  // Annonce fermée : le cadre garde l'annonce, sans la croix.
   if (fermee) {
     return (
       <div className="annonce">
-        <div className="annonce-titre annonce-titre-seul">{ANNONCE.titre}</div>
+        <span className="annonce-etiquette">✨ Nouveau</span>
+        <div className="annonce-titre">{ANNONCE.titre}</div>
         <div className="annonce-texte">{ANNONCE.texte}</div>
       </div>
     );
