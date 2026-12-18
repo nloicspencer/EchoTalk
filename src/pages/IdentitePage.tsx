@@ -274,7 +274,7 @@ export default function IdentitePage() {
       <div className="identite-section">
         <h2>Politique EchoTalk</h2>
         <div className="politique-liste">
-          <div className="politique-item"><span>🕊️</span><p>Votre identité réelle est strictement confidentielle. Seul votre pseudonyme est visible.</p></div>
+          <div className="politique-item"><span>🕊️</span><p>Votre identité réelle est strictement confidentielle. Seul votre pseudonyme est visible, et vous pouvez le masquer ou le réafficher à tout moment grâce à l'œil, en haut de l'écran.</p></div>
           <div className="politique-item"><span>🤝</span><p>La bienveillance est la règle fondamentale. Chaque échange doit respecter la dignité de chacun.</p></div>
           <div className="politique-item"><span>🛡️</span><p>Une équipe de modération veille à la qualité des échanges. Tout contenu inapproprié peut être signalé.</p></div>
           <div className="politique-item"><span>🌱</span><p>EchoTalk accueille toute l'expérience humaine — joies, réussites, doutes, épreuves, apprentissages.</p></div>

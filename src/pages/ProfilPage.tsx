@@ -2,7 +2,8 @@ import { deleteDoc, doc, collection, collectionGroup, getDocs, onSnapshot, query
 import { deleteUser, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import BandeauHaut, { BandeauTexte } from '../components/BandeauHaut';
+import AnnonceBandeau from '../components/AnnonceBandeau';
+import BandeauHaut from '../components/BandeauHaut';
 import BoutonPartage from '../components/BoutonPartage';
 import BoutonInstaller from '../components/BoutonInstaller';
 import EchoBouteille from '../components/EchoBouteille';
@@ -363,10 +364,10 @@ export default function ProfilPage() {
 
   return (
     <div className="profil-page">
-      {/* Bandeau du haut commun (18/12/2026) — zone basse réservée aux
-          annonces (future annonce Cerclo). */}
+      {/* Bandeau du haut commun (18/12/2026) — zone basse = cadre des
+          annonces (nouveautés, future annonce Cerclo) : AnnonceBandeau. */}
       <BandeauHaut>
-        <BandeauTexte texte="Cadre dédié aux prochaines annonces" />
+        <AnnonceBandeau />
       </BandeauHaut>
 
       {/* Ancienneté (18/12/2026) — remplace l'ancien en-tête de page (grande
