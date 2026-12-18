@@ -24,7 +24,7 @@ export default function AuthPage({ onInscriptionComplete }: Props) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [civilite, setCivilite] = useState<'M.' | 'Mme' | 'Mlle' | ''>('');
+  const [civilite, setCivilite] = useState<'M.' | 'Mme' | ''>('');
   const [prenom, setPrenom] = useState('');
   const [nom, setNom] = useState('');
   const [dateNaissance, setDateNaissance] = useState('');
@@ -155,7 +155,7 @@ export default function AuthPage({ onInscriptionComplete }: Props) {
             {/* Civilité + Prénom + Nom */}
             <div className="auth-civilite-row">
               <div className="auth-civilite-group">
-                {(['M.', 'Mme', 'Mlle'] as const).map(civ => (
+                {(['M.', 'Mme'] as const).map(civ => (
                   <button
                     key={civ}
                     type="button"
