@@ -1,5 +1,11 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+// Icônes (27/12/2026) : la police d'icônes Tabler est désormais fournie par
+// l'appli elle-même (paquet npm @tabler/icons-webfont, version figée dans
+// package.json) au lieu d'être chargée depuis cdn.jsdelivr.net en
+// « @latest » — lien devenu introuvable, d'où les icônes disparues sur
+// iPhone.
+import '@tabler/icons-webfont/dist/tabler-icons.min.css'
 import App from './App.tsx'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
