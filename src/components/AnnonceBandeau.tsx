@@ -1,4 +1,5 @@
 import { ReactNode, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { BandeauTexte } from './BandeauHaut';
 import './AnnonceBandeau.css';
 
@@ -38,12 +39,15 @@ const ANNONCE: Annonce | null = {
   debut: '2027-01-01',
 };
 
-function annonceEnCours(annonce: Annonce): boolean {
+// Aperçu admin (31/12/2026) : le compte admin voit l'annonce dès sa mise en
+// ligne, AVANT sa date de début, pour relire le texte à l'avance. Les
+// membres, eux, ne la voient qu'à partir de la date de début.
+function annonceEnCours(annonce: Annonce, apercuAdmin: boolean): boolean {
   const debut = new Date(`${annonce.debut}T00:00:00`);
   const fin = new Date(debut);
   fin.setDate(fin.getDate() + DUREE_JOURS);
   const maintenant = new Date();
-  return maintenant >= debut && maintenant < fin;
+  return (maintenant >= debut || apercuAdmin) && maintenant < fin;
 }
 
 const cleFermee = (id: string) => `echotalk.annonceFermee.${id}`;
@@ -53,9 +57,10 @@ function estFermee(id: string): boolean {
 }
 
 export default function AnnonceBandeau() {
+  const { profile } = useAuth();
   const [fermee, setFermee] = useState(() => (ANNONCE ? estFermee(ANNONCE.id) : true));
 
-  if (!ANNONCE || !annonceEnCours(ANNONCE)) {
+  if (!ANNONCE || !annonceEnCours(ANNONCE, profile?.role === 'admin')) {
     return <BandeauTexte texte="Cadre dédié aux prochaines annonces" />;
   }
 
