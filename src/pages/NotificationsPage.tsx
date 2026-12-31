@@ -61,7 +61,9 @@ function libelle(n: Notification): string {
     case 'echolegueSelectionnee': return 'Votre Écholègue figure dans le Journal des Lègues.';
     case 'echoSolidaire': return 'Votre écho a été choisi comme Écho Solidaire du mois.';
     case 'mention': return `${pseudo} vous a mentionné·e.`;
-    case 'annonce': return n.contenuApercu ? `Nouveauté : ${n.contenuApercu}` : 'Une nouveauté vous attend sur EchoTalk.';
+    // Annonce (31/12/2026) : le script enregistre la phrase complète à
+    // afficher (ex. « Belle année 2027 ✨ … »), sans préfixe imposé.
+    case 'annonce': return n.contenuApercu || 'Un message d\'EchoTalk vous attend.';
     default: return 'Nouvelle notification.';
   }
 }

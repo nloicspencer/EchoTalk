@@ -25,15 +25,17 @@
 // d'abord la notification du compte admin puis la recrée (non lue, avec un
 // nouveau push), pour pouvoir refaire l'essai complet.
 //
-// Pour une prochaine annonce : changer ANNONCE_ID et ANNONCE_TITRE
-// (garder le même titre que dans src/components/AnnonceBandeau.tsx).
+// Pour une prochaine annonce : changer ANNONCE_ID (le même que l'id dans
+// src/components/AnnonceBandeau.tsx) et ANNONCE_TITRE, la phrase complète
+// affichée dans Notifs et dans le push (sans préfixe ajouté).
 // ============================================================
 import { initializeApp, applicationDefault } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 
-const ANNONCE_ID = "2026-12-pseudo-masque";
-const ANNONCE_TITRE = "Ton pseudo, à l'abri des regards";
+const ANNONCE_ID = "2027-01-voeux";
+// Phrase complète affichée telle quelle dans Notifs et dans le push.
+const ANNONCE_TITRE = "Belle et heureuse année 2027 ✨ Un petit mot t'attend dans ton EchoProfil.";
 
 
 initializeApp({ credential: applicationDefault(), projectId: "echotalk-36db1" });

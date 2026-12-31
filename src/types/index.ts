@@ -142,7 +142,8 @@ export type NotificationType =
   | 'mention'
   // 'annonce' (18/12/2026) : nouveauté d'EchoTalk envoyée à tous les
   // membres par le script admin functions/src/annoncer-nouveaute.ts.
-  // contenuApercu = titre de l'annonce ; renvoie vers l'EchoProfil, où
+  // contenuApercu = phrase complète affichée (Notifs et push) ; renvoie
+  // vers l'EchoProfil, où
   // l'annonce est détaillée dans le bandeau.
   | 'annonce';
 

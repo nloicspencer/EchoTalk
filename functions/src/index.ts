@@ -986,7 +986,7 @@ const LIBELLES_RESUME: Record<string, [string, string]> = {
   echoSolidaire: ["Écho choisi comme Écho Solidaire du mois", "Échos choisis comme Écho Solidaire du mois"],
   moderation: ["message de l'équipe de modération", "messages de l'équipe de modération"],
   // Nouveauté d'EchoTalk annoncée à tous (18/12/2026).
-  annonce: ["nouveauté à découvrir", "nouveautés à découvrir"],
+  annonce: ["message d'EchoTalk", "messages d'EchoTalk"],
 };
 
 function familleResume(type: string): string {
@@ -1144,7 +1144,7 @@ const TEXTES_PUSH: Record<string, string> = {
   // Nouveauté d'EchoTalk (18/12/2026) — texte remplacé par le titre de
   // l'annonce s'il est présent (voir plus bas). Elle entre aussi dans le
   // résumé par e-mail (LIBELLES_RESUME).
-  annonce: "Une nouveauté vous attend sur EchoTalk.",
+  annonce: "Un message d'EchoTalk vous attend.",
 };
 
 const ERREURS_JETON_MORT = [
@@ -1163,10 +1163,10 @@ export const envoyerPushNotification = onDocumentCreated(
     if (!n || typeof n.destinataireId !== "string") return;
     let corps = TEXTES_PUSH[n.type];
     if (!corps) return;
-    // Annonce : le titre de la nouveauté (texte général, rien de personnel,
-    // donc affichable sur l'écran verrouillé).
+    // Annonce : la phrase complète enregistrée par le script (texte
+    // général, rien de personnel, donc affichable sur l'écran verrouillé).
     if (n.type === "annonce" && typeof n.contenuApercu === "string" && n.contenuApercu) {
-      corps = `Nouveauté : ${n.contenuApercu}`;
+      corps = n.contenuApercu;
     }
 
     const appareils = await db.collection("users").doc(n.destinataireId).collection("push").get();
@@ -1192,5 +1192,72 @@ export const envoyerPushNotification = onDocumentCreated(
     } catch (err) {
       console.error("[envoyerPushNotification] échec", event.params.notificationId, err);
     }
+  }
+);
+
+// ============================================================
+// ANNONCE PROGRAMMÉE — VŒUX 2027 (31/12/2026)
+// Envoie à minuit pile (heure de Paris), le 1er janvier 2027, la
+// notification « annonce » à tous les membres — Notifs, push, puis résumé
+// par e-mail —, sans avoir à lancer le script à la main.
+// Même identifiant que le script annoncer-nouveaute.ts et que l'annonce de
+// src/components/AnnonceBandeau.tsx : si le script a déjà servi quelqu'un
+// (test du compte admin), il est sauté, sans doublon.
+//
+// La planification « 0 0 1 1 * » se répète chaque 1er janvier : la fonction
+// ne fait rien en dehors du 1er janvier 2027. Elle peut être supprimée
+// ensuite (firebase functions:delete envoyerAnnonceProgrammee).
+// ============================================================
+const ANNONCE_PROGRAMMEE_ID = "2027-01-voeux";
+const ANNONCE_PROGRAMMEE_TEXTE = "Belle et heureuse année 2027 ✨ Un petit mot t'attend dans ton EchoProfil.";
+// Fenêtre d'envoi : du 31/12/2026 23:00 UTC (minuit à Paris) au 2/01/2027.
+const ANNONCE_PROGRAMMEE_DEBUT = Date.parse("2026-12-31T22:59:00Z");
+const ANNONCE_PROGRAMMEE_FIN = Date.parse("2027-01-02T00:00:00Z");
+
+export const envoyerAnnonceProgrammee = onSchedule(
+  {
+    schedule: "0 0 1 1 *",
+    timeZone: "Europe/Paris",
+    region: "europe-west9",
+    timeoutSeconds: 540,
+  },
+  async () => {
+    const maintenant = Date.now();
+    if (maintenant < ANNONCE_PROGRAMMEE_DEBUT || maintenant >= ANNONCE_PROGRAMMEE_FIN) {
+      console.log("[envoyerAnnonceProgrammee] hors de la fenêtre prévue, rien à envoyer.");
+      return;
+    }
+
+    const membres = await db.collection("users").select().get();
+    const uids: string[] = membres.docs.map((d: QueryDocumentSnapshot) => d.id);
+    let creees = 0;
+    let deja = 0;
+    let echecs = 0;
+
+    // Par paquets de 50, pour étaler les push.
+    for (let i = 0; i < uids.length; i += 50) {
+      const paquet = uids.slice(i, i + 50);
+      const resultats = await Promise.allSettled(paquet.map((uid) =>
+        db.collection("notifications").doc(`annonce_${ANNONCE_PROGRAMMEE_ID}_${uid}`).create({
+          destinataireId: uid,
+          type: "annonce",
+          expediteurId: null,
+          expediteurPseudo: null,
+          echoId: null,
+          contenuApercu: ANNONCE_PROGRAMMEE_TEXTE,
+          createdAt: Timestamp.now(),
+          lu: false,
+        })
+      ));
+      resultats.forEach((r, j) => {
+        if (r.status === "fulfilled") { creees++; return; }
+        const code = (r.reason as { code?: number | string })?.code;
+        if (code === 6 || code === "already-exists") { deja++; return; }
+        echecs++;
+        console.error("[envoyerAnnonceProgrammee] échec pour", paquet[j], r.reason);
+      });
+    }
+
+    console.log(`[envoyerAnnonceProgrammee] ${creees} créée(s), ${deja} déjà reçue(s), ${echecs} échec(s) sur ${uids.length} membre(s).`);
   }
 );
